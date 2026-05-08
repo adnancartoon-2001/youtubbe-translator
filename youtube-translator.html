@@ -183,16 +183,24 @@ const LANGS=[
 let token=null, allVideos=[], selVideos=[];
 let selLangs=LANGS.filter(l=>l.code!=='ar').map(l=>l.code);
 
-// Pre-filled keys
-const PREFILLED_YT_KEY = 'AIzaSyBFsJfpuozjlR7hP3lwbZolS_9JDiLwbkY';
-const PREFILLED_ANT_KEY = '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';
-const PREFILLED_OID = '673442472777-skdpnt4ermpgk4k8qq6ab4sqh6tpubdr.apps.googleusercontent.com';
-
 window.onload = function(){
-  document.getElementById('yt-key').value = PREFILLED_YT_KEY;
-  document.getElementById('ant-key').value = PREFILLED_ANT_KEY;
-  document.getElementById('oid').value = PREFILLED_OID;
+  // Load saved keys from localStorage (stays on user's browser only)
+  const savedYT = localStorage.getItem('yt_key') || '';
+  const savedAnt = localStorage.getItem('ant_key') || '';
+  const savedOID = localStorage.getItem('oid') || '';
+  if(savedYT) document.getElementById('yt-key').value = savedYT;
+  if(savedAnt) document.getElementById('ant-key').value = savedAnt;
+  if(savedOID) document.getElementById('oid').value = savedOID;
 };
+
+function saveKeys(){
+  const yt = document.getElementById('yt-key').value.trim();
+  const ant = document.getElementById('ant-key').value.trim();
+  const oid = document.getElementById('oid').value.trim();
+  if(yt) localStorage.setItem('yt_key', yt);
+  if(ant) localStorage.setItem('ant_key', ant);
+  if(oid) localStorage.setItem('oid', oid);
+}
 
 // Build lang grid
 (function(){
@@ -241,6 +249,7 @@ function doOAuth(){
   if(!ant){showErr('أدخل Anthropic API Key');return;}
   if(!cid){showErr('أدخل OAuth Client ID');return;}
   showErr('');
+  saveKeys();
   const scope='https://www.googleapis.com/auth/youtube.force-ssl';
   const redir=location.href.split('?')[0].split('#')[0];
   location.href=`https://accounts.google.com/o/oauth2/v2/auth?client_id=${cid}&redirect_uri=${encodeURIComponent(redir)}&response_type=token&scope=${encodeURIComponent(scope)}&prompt=consent`;
