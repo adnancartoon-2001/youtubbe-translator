@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>عدنان كرتون — مترجم يوتيوب الذكي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--orange:#ff6b35;--yellow:#f7c059;--bg:#0a0d14;--card:#0f1623;--border:#1e2d42;--text:#e2e8f0;--muted:#64748b;--sub:#94a3b8;}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+.wrap{max-width:680px;margin:0 auto}
+.header{text-align:center;margin-bottom:28px}
+.logo{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--orange),var(--yellow));color:#000;padding:10px 24px;border-radius:50px;font-size:16px;font-weight:800;margin-bottom:12px}
+.page-title{font-size:24px;color:#f1f5f9;margin-bottom:6px;font-weight:800}
+.page-sub{color:var(--muted);font-size:13px}
+.steps{display:flex;justify-content:center;align-items:center;margin-bottom:24px}
+.step-circle{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;transition:all .3s}
+.step-circle.done{background:linear-gradient(135deg,var(--orange),var(--yellow));color:#000}
+.step-circle.active{background:linear-gradient(135deg,var(--orange),var(--yellow));color:#000;box-shadow:0 0 20px rgba(255,107,53,.4)}
+.step-circle.inactive{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+.step-line{width:36px;height:2px;background:var(--border)}
+.step-line.done{background:var(--orange)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+label{font-size:12px;color:var(--sub);font-weight:700;display:block;margin:10px 0 5px}
+input,textarea{width:100%;padding:11px 14px;background:#0a0d14;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:'Tajawal',sans-serif;outline:none;box-sizing:border-box;transition:border .2s}
+input:focus,textarea:focus{border-color:var(--orange)}
+textarea{resize:vertical}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .2s;margin-top:12px}
+.btn-orange{background:linear-gradient(135deg,var(--orange),var(--yellow));color:#000;box-shadow:0 4px 20px rgba(255,107,53,.3)}
+.btn-orange:hover{box-shadow:0 6px 28px rgba(255,107,53,.5);transform:translateY(-1px)}
+.btn-orange:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;box-shadow:none;transform:none}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--sub);margin-top:0;flex:1}
+.btn-outline:hover{border-color:var(--orange);color:var(--orange)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#0a0d14;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.toggle-label{font-size:13px;font-weight:700;color:var(--text)}
+.toggle-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:var(--border);border-radius:12px;cursor:pointer;transition:.3s}
+.tslider:before{content:'';position:absolute;width:18px;height:18px;right:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.tslider{background:var(--orange)}
+.toggle input:checked+.tslider:before{transform:translateX(-20px)}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.lang-card{background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;transition:all .2s;text-align:center}
+.lang-card:hover{border-color:var(--orange)}
+.lang-card.on{border-color:var(--orange);background:#1a0f08}
+.lang-card .lf{font-size:20px;display:block;margin-bottom:4px}
+.lang-card .ln{font-size:12px;font-weight:700;color:var(--sub)}
+.lang-card.on .ln{color:var(--orange)}
+.video-item{background:#0a0d14;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border .2s}
+.video-item:hover{border-color:var(--orange)}
+.video-item.sel{border-color:var(--orange);background:#1a0f08}
+.vthumb{width:72px;height:42px;border-radius:6px;object-fit:cover;background:var(--border);flex-shrink:0}
+.vinfo{flex:1;min-width:0}
+.vtitle{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vmeta{font-size:11px;color:var(--muted);margin-top:3px}
+.vcheck{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+.vcheck.on{background:var(--orange);border-color:var(--orange);color:#000}
+.progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:linear-gradient(135deg,var(--orange),var(--yellow));border-radius:4px;width:0%;transition:width .4s}
+.prog-text{font-size:12px;color:var(--sub);text-align:center}
+.log-box{max-height:220px;overflow-y:auto;margin-top:10px}
+.log-item{font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);color:var(--sub)}
+.lok{color:#86efac}.lerr{color:#f87171}.linfo{color:var(--yellow)}
+.alert{border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:14px;display:none}
+.aerr{background:#1a0808;border:1px solid #ef4444;color:#f87171}
+.aok{background:#0a1a0f;border:1px solid #22c55e;color:#86efac}
+.badge-ok{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;background:#0a1a0f;color:#86efac;border:1px solid #22c55e}
+.hint{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+.hint a{color:var(--orange);text-decoration:none}
+.sel-row{display:flex;gap:8px;margin-bottom:10px}
+hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">🎬 عدنان كرتون × Claude AI</div>
+    <h1 class="page-title">مترجم يوتيوب الذكي</h1>
+    <p class="page-sub">ترجمة تلقائية ورفع مباشر • العنوان • الوصف • Subtitles • 11 لغة</p>
+  </div>
+
+  <div class="steps">
+    <div class="step-circle active" id="s1">1</div><div class="step-line" id="l1"></div>
+    <div class="step-circle inactive" id="s2">2</div><div class="step-line" id="l2"></div>
+    <div class="step-circle inactive" id="s3">3</div><div class="step-line" id="l3"></div>
+    <div class="step-circle inactive" id="s4">4</div><div class="step-line" id="l4"></div>
+    <div class="step-circle inactive" id="s5">5</div>
+  </div>
+
+  <div id="err-box" class="alert aerr"></div>
+  <div id="ok-box" class="alert aok"></div>
+
+  <!-- Step 1: Keys -->
+  <div class="card" id="c1">
+    <div class="card-title">🔑 الخطوة 1 — ربط الحساب</div>
+    <label>YouTube Data API Key</label>
+    <input type="password" id="yt-key" placeholder="AIzaSy..."/>
+    <label>OAuth Client ID</label>
+    <input type="text" id="oid" placeholder="123456789-xxx.apps.googleusercontent.com" style="direction:ltr;text-align:left"/>
+    <button class="btn btn-orange" onclick="doOAuth()">🔗 ربط حساب يوتيوب</button>
+    <div id="auth-ok" style="text-align:center;margin-top:10px;display:none"><span class="badge-ok">✅ تم الربط بنجاح!</span></div>
+    <p class="hint">احصل على المفاتيح من <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a></p>
+  </div>
+
+  <!-- Step 2: What to translate -->
+  <div class="card" id="c2" style="display:none">
+    <div class="card-title">⚙️ الخطوة 2 — ماذا تريد أن يترجم؟</div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">📌 العنوان والوصف</div><div class="toggle-sub">يترجم عنوان ووصف كل فيديو ويرفعهم على يوتيوب</div></div>
+      <label class="toggle"><input type="checkbox" id="opt-title" checked/><span class="tslider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">💬 Subtitles — الترجمة على الشاشة</div><div class="toggle-sub">تظهر الكلام مترجماً أسفل الفيديو لكل مشاهد</div></div>
+      <label class="toggle"><input type="checkbox" id="opt-subs" checked/><span class="tslider"></span></label>
+    </div>
+    <button class="btn btn-orange" onclick="showCard('c3',3)">التالي ◀</button>
+  </div>
+
+  <!-- Step 3: Languages -->
+  <div class="card" id="c3" style="display:none">
+    <div class="card-title">🌍 الخطوة 3 — اختر اللغات</div>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:12px">جميع اللغات محددة — اضغط على أي لغة لإلغائها</p>
+    <div class="lang-grid" id="lang-grid"></div>
+    <button class="btn btn-orange" onclick="showCard('c4',4);loadVideos()">التالي ◀</button>
+  </div>
+
+  <!-- Step 4: Videos -->
+  <div class="card" id="c4" style="display:none">
+    <div class="card-title">🎬 الخطوة 4 — اختر الفيديوهات</div>
+    <div id="vload" style="text-align:center;padding:20px;color:var(--sub);font-size:13px;display:none">⏳ جاري جلب الفيديوهات...</div>
+    <div class="sel-row" id="sel-row" style="display:none">
+      <button class="btn btn-outline" onclick="selAll()">تحديد الكل</button>
+      <button class="btn btn-outline" onclick="selNone()">إلغاء الكل</button>
+    </div>
+    <div id="vlist"></div>
+    <div id="subs-sec" style="display:none">
+      <hr/>
+      <div class="card-title" style="margin-bottom:8px">💬 نص الفيديوهات (لترجمة Subtitles)</div>
+      <p style="font-size:12px;color:var(--sub);margin-bottom:10px">الصق نص كل فيديو — يمكنك نسخه من يوتيوب: اضغط "..." تحت الفيديو ← Show transcript</p>
+      <div id="subs-inputs"></div>
+    </div>
+    <button class="btn btn-orange" id="start-btn" style="display:none" onclick="startAll()">🚀 ابدأ الترجمة والرفع التلقائي</button>
+  </div>
+
+  <!-- Step 5: Progress -->
+  <div class="card" id="c5" style="display:none">
+    <div class="card-title">⚡ الخطوة 5 — جاري الترجمة والرفع</div>
+    <div id="prog-sec">
+      <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+      <div class="prog-text" id="ptext">جاري المعالجة...</div>
+      <div class="log-box" id="logbox"></div>
+    </div>
+    <div id="done-sec" style="display:none;text-align:center;padding:20px 0">
+      <div style="font-size:48px;margin-bottom:12px">🎉</div>
+      <h2 style="color:#86efac;margin-bottom:8px">اكتملت الترجمة!</h2>
+      <p style="color:var(--sub);font-size:14px">تم رفع كل شيء على يوتيوب تلقائياً ✅</p>
+      <button class="btn btn-orange" style="max-width:280px;margin:20px auto 0" onclick="restart()">🔄 ترجمة فيديوهات أخرى</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LANGS=[
+  {code:"en",name:"English",flag:"🇬🇧"},
+  {code:"fr",name:"Français",flag:"🇫🇷"},
+  {code:"de",name:"Deutsch",flag:"🇩🇪"},
+  {code:"it",name:"Italiano",flag:"🇮🇹"},
+  {code:"hi",name:"हिन्दी",flag:"🇮🇳"},
+  {code:"zh",name:"中文",flag:"🇨🇳"},
+  {code:"es",name:"Español",flag:"🇪🇸"},
+  {code:"ru",name:"Русский",flag:"🇷🇺"},
+  {code:"ko",name:"한국어",flag:"🇰🇷"},
+  {code:"ja",name:"日本語",flag:"🇯🇵"},
+  {code:"ar",name:"العربية",flag:"🇸🇦"},
+];
+
+let token=null, allVideos=[], selVideos=[];
+let selLangs=LANGS.filter(l=>l.code!=='ar').map(l=>l.code);
+
+// Build lang grid
+(function(){
+  const g=document.getElementById('lang-grid');
+  LANGS.forEach(l=>{
+    const d=document.createElement('div');
+    d.className='lang-card'+(l.code!=='ar'?' on':'');
+    d.id='lc-'+l.code;
+    d.onclick=()=>toggleLang(l.code);
+    d.innerHTML=`<span class="lf">${l.flag}</span><span class="ln">${l.name}</span>`;
+    g.appendChild(d);
+  });
+})();
+
+function toggleLang(c){
+  const i=selLangs.indexOf(c),el=document.getElementById('lc-'+c);
+  if(i>=0){selLangs.splice(i,1);el.classList.remove('on');}
+  else{selLangs.push(c);el.classList.add('on');}
+}
+
+function showErr(m){const e=document.getElementById('err-box');e.textContent=m;e.style.display=m?'block':'none';}
+function showOk(m){const e=document.getElementById('ok-box');e.textContent=m;e.style.display=m?'block':'none';}
+
+function setSteps(n){
+  for(let i=1;i<=5;i++){
+    const c=document.getElementById('s'+i);
+    if(i<n){c.className='step-circle done';c.textContent='✓';}
+    else if(i===n){c.className='step-circle active';c.textContent=i;}
+    else{c.className='step-circle inactive';c.textContent=i;}
+    if(i<5){const l=document.getElementById('l'+i);if(l)l.className='step-line'+(i<n?' done':'');}
+  }
+}
+
+function showCard(id,n){
+  showErr('');
+  document.getElementById(id).style.display='block';
+  setSteps(n);
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+function doOAuth(){
+  const cid=document.getElementById('oid').value.trim();
+  const key=document.getElementById('yt-key').value.trim();
+  if(!cid){showErr('أدخل OAuth Client ID');return;}
+  if(!key){showErr('أدخل API Key');return;}
+  showErr('');
+  const scope='https://www.googleapis.com/auth/youtube.force-ssl';
+  const redir=location.href.split('?')[0].split('#')[0];
+  location.href=`https://accounts.google.com/o/oauth2/v2/auth?client_id=${cid}&redirect_uri=${encodeURIComponent(redir)}&response_type=token&scope=${encodeURIComponent(scope)}&prompt=consent`;
+}
+
+(function(){
+  const h=location.hash;
+  if(h.includes('access_token')){
+    token=new URLSearchParams(h.substring(1)).get('access_token');
+    history.replaceState(null,'',location.pathname);
+    document.getElementById('auth-ok').style.display='block';
+    document.getElementById('c2').style.display='block';
+    showOk('✅ تم ربط يوتيوب! اختر ما تريد ترجمته');
+    setSteps(2);
+  }
+})();
+
+async function loadVideos(){
+  const key=document.getElementById('yt-key').value.trim();
+  if(!key||!token){showErr('تأكد من ربط الحساب أولاً');return;}
+  showErr('');
+  document.getElementById('vload').style.display='block';
+  document.getElementById('vlist').innerHTML='';
+  try{
+    const ch=await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true',{headers:{'Authorization':'Bearer '+token}});
+    const chd=await ch.json();
+    const cid=chd.items?.[0]?.id;
+    if(!cid) throw new Error('لم يتم العثور على القناة');
+    const vr=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${cid}&maxResults=25&order=date&type=video&key=${key}`);
+    const vd=await vr.json();
+    if(vd.error) throw new Error(vd.error.message);
+    allVideos=(vd.items||[]).map(i=>({id:i.id.videoId,title:i.snippet.title,thumb:i.snippet.thumbnails?.default?.url,date:i.snippet.publishedAt?.split('T')[0]}));
+    renderVideos();
+    document.getElementById('sel-row').style.display='flex';
+  }catch(e){showErr('خطأ: '+e.message);}
+  document.getElementById('vload').style.display='none';
+}
+
+function renderVideos(){
+  const list=document.getElementById('vlist');
+  list.innerHTML='';
+  if(!allVideos.length){list.innerHTML='<p style="color:var(--muted);text-align:center;font-size:13px;padding:20px">لا توجد فيديوهات</p>';return;}
+  allVideos.forEach(v=>{
+    const el=document.createElement('div');
+    el.className='video-item';el.id='vi-'+v.id;el.onclick=()=>toggleVid(v.id);
+    el.innerHTML=`<img class="vthumb" src="${v.thumb||''}" onerror="this.style.display='none'"/>
+      <div class="vinfo"><div class="vtitle">${v.title}</div><div class="vmeta">📅 ${v.date}</div></div>
+      <div class="vcheck" id="vc-${v.id}"></div>`;
+    list.appendChild(el);
+  });
+  document.getElementById('start-btn').style.display='block';
+  refreshSubs();
+}
+
+function toggleVid(id){
+  const i=selVideos.indexOf(id),el=document.getElementById('vi-'+id),ch=document.getElementById('vc-'+id);
+  if(i>=0){selVideos.splice(i,1);el.classList.remove('sel');ch.className='vcheck';ch.textContent='';}
+  else{selVideos.push(id);el.classList.add('sel');ch.className='vcheck on';ch.textContent='✓';}
+  refreshSubs();
+}
+function selAll(){allVideos.forEach(v=>{if(!selVideos.includes(v.id)){selVideos.push(v.id);document.getElementById('vi-'+v.id)?.classList.add('sel');const c=document.getElementById('vc-'+v.id);if(c){c.className='vcheck on';c.textContent='✓';}}});refreshSubs();}
+function selNone(){selVideos=[];allVideos.forEach(v=>{document.getElementById('vi-'+v.id)?.classList.remove('sel');const c=document.getElementById('vc-'+v.id);if(c){c.className='vcheck';c.textContent='';}});refreshSubs();}
+
+function refreshSubs(){
+  const wantSubs=document.getElementById('opt-subs').checked;
+  const sec=document.getElementById('subs-sec');
+  sec.style.display=wantSubs&&selVideos.length?'block':'none';
+  const cont=document.getElementById('subs-inputs');
+  cont.innerHTML='';
+  if(!wantSubs)return;
+  selVideos.forEach(id=>{
+    const v=allVideos.find(x=>x.id===id);if(!v)return;
+    const d=document.createElement('div');d.style.marginBottom='12px';
+    d.innerHTML=`<label>📹 ${v.title}</label><textarea id="sub-${id}" rows="4" placeholder="الصق نص الفيديو بالعربية هنا..."></textarea>`;
+    cont.appendChild(d);
+  });
+}
+document.addEventListener('change',e=>{if(e.target.id==='opt-subs')refreshSubs();});
+
+function buildSRT(text){
+  const lines=text.split('\n').filter(l=>l.trim());
+  let srt='',t=0;
+  lines.forEach((line,i)=>{
+    const dur=Math.max(3,Math.ceil(line.length/15));
+    srt+=`${i+1}\n${fmt(t)} --> ${fmt(t+dur)}\n${line}\n\n`;
+    t+=dur+1;
+  });
+  return srt;
+}
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;return `${p(h)}:${p(m)}:${p(ss)},000`;}
+function p(n){return String(n).padStart(2,'0');}
+
+function log(msg,cls){
+  const d=document.createElement('div');
+  d.className='log-item '+(cls||'');
+  d.textContent=msg;
+  const lb=document.getElementById('logbox');
+  lb.appendChild(d);lb.scrollTop=lb.scrollHeight;
+}
+
+async function startAll(){
+  if(!selVideos.length){showErr('اختر فيديو واحد على الأقل');return;}
+  if(!selLangs.length){showErr('اختر لغة واحدة على الأقل');return;}
+  showErr('');
+  const wantTitle=document.getElementById('opt-title').checked;
+  const wantSubs=document.getElementById('opt-subs').checked;
+  const key=document.getElementById('yt-key').value.trim();
+  document.getElementById('c5').style.display='block';
+  document.getElementById('c4').style.display='none';
+  setSteps(5);
+  document.getElementById('c5').scrollIntoView({behavior:'smooth'});
+
+  const total=selVideos.length;
+  for(let i=0;i<total;i++){
+    const vid=selVideos[i];
+    const video=allVideos.find(v=>v.id===vid);
+    log(`⏳ معالجة: ${video?.title||vid}`,'linfo');
+    try{
+      const vRes=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${vid}&key=${key}`);
+      const vData=await vRes.json();
+      const snippet=vData.items?.[0]?.snippet;
+      if(!snippet){log('❌ خطأ في جلب البيانات','lerr');continue;}
+      const arTitle=snippet.title||'';
+      const arDesc=snippet.description||'';
+      const arSubs=document.getElementById('sub-'+vid)?.value?.trim()||'';
+      const langList=selLangs.map(c=>{const l=LANGS.find(x=>x.code===c);return `${l.name} (${c})`;}).join(', ');
+      let prompt=`ترجم من العربية إلى: ${langList}.\n`;
+      if(wantTitle) prompt+=`TITLE: ${arTitle}\nDESCRIPTION: ${arDesc}\n`;
+      if(wantSubs&&arSubs) prompt+=`SUBTITLES: ${arSubs}\n`;
+      prompt+=`أجب فقط بـ JSON بدون markdown:\n{${selLangs.map(c=>`"${c}":{"title":"","description":"","subtitles":""}`).join(',')}}`;
+      log('   🌍 ترجمة بكلود...','');
+      const cRes=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:8000,messages:[{role:'user',content:prompt}]})});
+      const cData=await cRes.json();
+      const raw=(cData.content||[]).map(x=>x.text||'').join('');
+      const trans=JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+      if(wantTitle){
+        log('   📌 رفع العنوان والوصف...','');
+        const locs={};
+        selLangs.forEach(c=>{if(trans[c]?.title)locs[c]={title:trans[c].title||arTitle,description:trans[c].description||arDesc};});
+        await fetch(`https://www.googleapis.com/youtube/v3/videos?part=localizations`,{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:vid,localizations:locs})});
+        log('   ✅ تم رفع العنوان والوصف','lok');
+      }
+
+      if(wantSubs&&arSubs){
+        log('   💬 رفع Subtitles...','');
+        for(const lang of selLangs){
+          const subText=trans[lang]?.subtitles;
+          if(!subText)continue;
+          const srt=buildSRT(subText);
+          const meta=JSON.stringify({snippet:{videoId:vid,language:lang,name:LANGS.find(l=>l.code===lang)?.name||lang,isDraft:false}});
+          const form=new FormData();
+          form.append('metadata',new Blob([meta],{type:'application/json'}));
+          form.append('media',new Blob([srt],{type:'text/plain'}));
+          try{
+            await fetch(`https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&uploadType=multipart`,{method:'POST',headers:{'Authorization':'Bearer '+token},body:form});
+            log(`   ✅ ${LANGS.find(l=>l.code===lang)?.flag} Subtitles ${lang}`,'lok');
+          }catch(e){log(`   ❌ خطأ subtitles ${lang}`,'lerr');}
+        }
+      }
+      log(`✅ اكتمل: ${video?.title||vid}`,'lok');
+    }catch(e){log(`❌ خطأ: ${e.message}`,'lerr');}
+    const pct=Math.round(((i+1)/total)*100);
+    document.getElementById('pfill').style.width=pct+'%';
+    document.getElementById('ptext').textContent=`${i+1} من ${total} فيديو — ${pct}%`;
+  }
+  document.getElementById('prog-sec').style.display='none';
+  document.getElementById('done-sec').style.display='block';
+}
+
+function restart(){
+  selVideos=[];
+  document.getElementById('c4').style.display='block';
+  document.getElementById('c5').style.display='none';
+  document.getElementById('prog-sec').style.display='block';
+  document.getElementById('done-sec').style.display='none';
+  document.getElementById('logbox').innerHTML='';
+  document.getElementById('pfill').style.width='0%';
+  selNone();setSteps(4);
+}
+</script>
+</body>
+</html>
