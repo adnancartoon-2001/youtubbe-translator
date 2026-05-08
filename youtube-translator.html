@@ -98,8 +98,6 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
     <div class="card-title">🔑 الخطوة 1 — ربط الحساب</div>
     <label>YouTube Data API Key</label>
     <input type="password" id="yt-key" placeholder="AIzaSy..."/>
-    <label>Anthropic API Key (كلود للترجمة)</label>
-    <input type="password" id="ant-key" placeholder="sk-ant-..."/>
     <label>OAuth Client ID</label>
     <input type="text" id="oid" placeholder="123456789-xxx.apps.googleusercontent.com" style="direction:ltr;text-align:left"/>
     <button class="btn btn-orange" onclick="doOAuth()">🔗 ربط حساب يوتيوب</button>
@@ -132,7 +130,6 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
   <!-- Step 4: Videos -->
   <div class="card" id="c4" style="display:none">
     <div class="card-title">🎬 الخطوة 4 — اختر الفيديوهات</div>
-    <button class="btn btn-orange" onclick="loadVideos()" id="load-btn" style="margin-top:0;margin-bottom:12px">📂 جلب فيديوهات القناة</button>
     <div id="vload" style="text-align:center;padding:20px;color:var(--sub);font-size:13px;display:none">⏳ جاري جلب الفيديوهات...</div>
     <div class="sel-row" id="sel-row" style="display:none">
       <button class="btn btn-outline" onclick="selAll()">تحديد الكل</button>
@@ -183,25 +180,6 @@ const LANGS=[
 let token=null, allVideos=[], selVideos=[];
 let selLangs=LANGS.filter(l=>l.code!=='ar').map(l=>l.code);
 
-window.onload = function(){
-  // Load saved keys from localStorage (stays on user's browser only)
-  const savedYT = localStorage.getItem('yt_key') || '';
-  const savedAnt = localStorage.getItem('ant_key') || '';
-  const savedOID = localStorage.getItem('oid') || '';
-  if(savedYT) document.getElementById('yt-key').value = savedYT;
-  if(savedAnt) document.getElementById('ant-key').value = savedAnt;
-  if(savedOID) document.getElementById('oid').value = savedOID;
-};
-
-function saveKeys(){
-  const yt = document.getElementById('yt-key').value.trim();
-  const ant = document.getElementById('ant-key').value.trim();
-  const oid = document.getElementById('oid').value.trim();
-  if(yt) localStorage.setItem('yt_key', yt);
-  if(ant) localStorage.setItem('ant_key', ant);
-  if(oid) localStorage.setItem('oid', oid);
-}
-
 // Build lang grid
 (function(){
   const g=document.getElementById('lang-grid');
@@ -244,12 +222,9 @@ function showCard(id,n){
 function doOAuth(){
   const cid=document.getElementById('oid').value.trim();
   const key=document.getElementById('yt-key').value.trim();
-  const ant=document.getElementById('ant-key').value.trim();
-  if(!key){showErr('أدخل YouTube API Key');return;}
-  if(!ant){showErr('أدخل Anthropic API Key');return;}
   if(!cid){showErr('أدخل OAuth Client ID');return;}
+  if(!key){showErr('أدخل API Key');return;}
   showErr('');
-  saveKeys();
   const scope='https://www.googleapis.com/auth/youtube.force-ssl';
   const redir=location.href.split('?')[0].split('#')[0];
   location.href=`https://accounts.google.com/o/oauth2/v2/auth?client_id=${cid}&redirect_uri=${encodeURIComponent(redir)}&response_type=token&scope=${encodeURIComponent(scope)}&prompt=consent`;
@@ -269,28 +244,22 @@ function doOAuth(){
 
 async function loadVideos(){
   const key=document.getElementById('yt-key').value.trim();
-  if(!token){showErr('لم يتم ربط يوتيوب — ارجع للخطوة 1');return;}
-  if(!key){showErr('API Key مفقود');return;}
+  if(!key||!token){showErr('تأكد من ربط الحساب أولاً');return;}
   showErr('');
   document.getElementById('vload').style.display='block';
-  document.getElementById('load-btn').style.display='none';
   document.getElementById('vlist').innerHTML='';
   try{
     const ch=await fetch('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true',{headers:{'Authorization':'Bearer '+token}});
     const chd=await ch.json();
-    if(chd.error) throw new Error(chd.error.message);
     const cid=chd.items?.[0]?.id;
-    if(!cid) throw new Error('لم يتم العثور على القناة — تأكد من الحساب');
+    if(!cid) throw new Error('لم يتم العثور على القناة');
     const vr=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${cid}&maxResults=25&order=date&type=video&key=${key}`);
     const vd=await vr.json();
     if(vd.error) throw new Error(vd.error.message);
     allVideos=(vd.items||[]).map(i=>({id:i.id.videoId,title:i.snippet.title,thumb:i.snippet.thumbnails?.default?.url,date:i.snippet.publishedAt?.split('T')[0]}));
     renderVideos();
     document.getElementById('sel-row').style.display='flex';
-  }catch(e){
-    showErr('خطأ في جلب الفيديوهات: '+e.message);
-    document.getElementById('load-btn').style.display='block';
-  }
+  }catch(e){showErr('خطأ: '+e.message);}
   document.getElementById('vload').style.display='none';
 }
 
@@ -387,8 +356,7 @@ async function startAll(){
       if(wantSubs&&arSubs) prompt+=`SUBTITLES: ${arSubs}\n`;
       prompt+=`أجب فقط بـ JSON بدون markdown:\n{${selLangs.map(c=>`"${c}":{"title":"","description":"","subtitles":""}`).join(',')}}`;
       log('   🌍 ترجمة بكلود...','');
-      const antKey=document.getElementById('ant-key').value.trim();
-      const cRes=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':antKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:8000,messages:[{role:'user',content:prompt}]})});
+      const cRes=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:8000,messages:[{role:'user',content:prompt}]})});
       const cData=await cRes.json();
       const raw=(cData.content||[]).map(x=>x.text||'').join('');
       const trans=JSON.parse(raw.replace(/```json|```/g,'').trim());
