@@ -98,8 +98,6 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
     <div class="card-title">🔑 الخطوة 1 — ربط الحساب</div>
     <label>YouTube Data API Key</label>
     <input type="password" id="yt-key" placeholder="AIzaSy..."/>
-    <label>Anthropic API Key (كلود للترجمة)</label>
-    <input type="password" id="ant-key" placeholder="sk-ant-..."/>
     <label>OAuth Client ID</label>
     <input type="text" id="oid" placeholder="123456789-xxx.apps.googleusercontent.com" style="direction:ltr;text-align:left"/>
     <button class="btn btn-orange" onclick="doOAuth()">🔗 ربط حساب يوتيوب</button>
@@ -224,10 +222,8 @@ function showCard(id,n){
 function doOAuth(){
   const cid=document.getElementById('oid').value.trim();
   const key=document.getElementById('yt-key').value.trim();
-  const ant=document.getElementById('ant-key').value.trim();
-  if(!key){showErr('أدخل YouTube API Key');return;}
-  if(!ant){showErr('أدخل Anthropic API Key');return;}
   if(!cid){showErr('أدخل OAuth Client ID');return;}
+  if(!key){showErr('أدخل API Key');return;}
   showErr('');
   const scope='https://www.googleapis.com/auth/youtube.force-ssl';
   const redir=location.href.split('?')[0].split('#')[0];
@@ -360,8 +356,7 @@ async function startAll(){
       if(wantSubs&&arSubs) prompt+=`SUBTITLES: ${arSubs}\n`;
       prompt+=`أجب فقط بـ JSON بدون markdown:\n{${selLangs.map(c=>`"${c}":{"title":"","description":"","subtitles":""}`).join(',')}}`;
       log('   🌍 ترجمة بكلود...','');
-      const antKey=document.getElementById('ant-key').value.trim();
-      const cRes=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':antKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:8000,messages:[{role:'user',content:prompt}]})});
+      const cRes=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:8000,messages:[{role:'user',content:prompt}]})});
       const cData=await cRes.json();
       const raw=(cData.content||[]).map(x=>x.text||'').join('');
       const trans=JSON.parse(raw.replace(/```json|```/g,'').trim());
